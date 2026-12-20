@@ -66,6 +66,12 @@ export default function HomeScreen() {
     await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(updatedTasks));
   };
 
+  const deleteTask = async (id: number) => {
+    const updatedTasks = tasks.filter((task) => task.id !== id);
+    setTasks(updatedTasks);
+    await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(updatedTasks));
+  };
+
   const clearCache = async () => {
     await AsyncStorage.removeItem(STORAGE_KEY);
     setTasks([]);
@@ -102,17 +108,26 @@ export default function HomeScreen() {
         data={tasks}
         keyExtractor={(item) => item.id.toString()}
         renderItem={({ item }) => (
-          <Link
-            href={{
-              pathname: '/details',
-              params: { title: item.title },
-            }}
-            style={styles.row}
-          >
-            {item.title}
-          </Link>
+          <View style={styles.row}>
+            <Link
+              href={{
+                pathname: '/details',
+                params: { title: item.title },
+              }}
+              style={styles.rowText}
+            >
+              {item.title}
+            </Link>
+            <Pressable
+              onPress={() => deleteTask(item.id)}
+              style={styles.deleteBtn}
+            >
+              <Text style={styles.deleteBtnText}>Delete</Text>
+            </Pressable>
+          </View>
         )}
       />
+
     </View>
   );
 }
@@ -165,10 +180,28 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
   },
   row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
     padding: 16,
     backgroundColor: '#F3F4F6',
     borderRadius: 8,
     marginBottom: 10,
+  },
+  rowText: {
+    flex: 1,
     fontSize: 16,
+    marginRight: 10,
+  },
+  deleteBtn: {
+    backgroundColor: '#EF4444',
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 6,
+  },
+  deleteBtnText: {
+    color: '#FFFFFF',
+    fontWeight: 'bold',
+    fontSize: 14,
   },
 });
